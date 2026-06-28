@@ -23,16 +23,27 @@ echo "  ✓ SKILL.md → $SKILLS_DIR/english/"
 # 3. Patch statusline-command.sh if present
 STATUSLINE="$CLAUDE_DIR/statusline-command.sh"
 if [ -f "$STATUSLINE" ] && ! grep -q "lang-mode" "$STATUSLINE"; then
-  # Insert lang_mode variable after the first `input=$(cat)` line
+  # Insert lang_mode variable + color logic before the final echo
   perl -i -pe '
     if (/^input=\$\(cat\)/) {
       $_ .= "\nlang_mode=\$(cat \"\$HOME/.claude/.lang-mode\" 2>/dev/null || echo \"off\")\n";
     }
   ' "$STATUSLINE"
-  # Append en:${lang_mode} to the final echo line
+  perl -i -pe '
+    if (/^# Single line:/) {
+      $_ = "# Lang mode indicator: green=on, red=off\n"
+         . "if [ \"\$lang_mode\" = \"on\" ]; then\n"
+         . "  lang_color=\"\$green\"\n"
+         . "else\n"
+         . "  lang_color=\"\$red\"\n"
+         . "fi\n\n"
+         . $_;
+    }
+  ' "$STATUSLINE"
+  # Append en:on/off in color at end of echo line
   perl -i -pe '
     if (/^echo -e /) {
-      s/(echo -e ")/$1\${magenta}en:\${lang_mode}\${reset} | /;
+      s/("\s*)$/ | \${lang_color}en:\${lang_mode}\${reset}"/;
     }
   ' "$STATUSLINE"
   echo "  ✓ statusline-command.sh patched"
