@@ -31,12 +31,8 @@ if [ -f "$STATUSLINE" ] && ! grep -q "lang-mode" "$STATUSLINE"; then
   ' "$STATUSLINE"
   perl -i -pe '
     if (/^# Single line:/) {
-      $_ = "# Lang mode indicator: green=on, red=off\n"
-         . "if [ \"\$lang_mode\" = \"on\" ]; then\n"
-         . "  lang_color=\"\$green\"\n"
-         . "else\n"
-         . "  lang_color=\"\$red\"\n"
-         . "fi\n\n"
+      $_ = "# Lang mode indicator: yellow always\n"
+         . "lang_color=\"\$yellow\"\n\n"
          . $_;
     }
   ' "$STATUSLINE"
